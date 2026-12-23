@@ -37,7 +37,7 @@ from .const import (
     DOMAIN,
 )
 from .credentials import async_fetch_credentials
-from .eliot import EliotAuthError, EliotClient, EliotError
+from .eliot import EliotAuthError, EliotClient, EliotError, EliotSipAccountError
 from .openwebnet import AuthError, test_connection
 from .sip import SipError, make_ssl_context, open_connection
 
@@ -126,6 +126,9 @@ class DoorEntryConfigFlow(ConfigFlow, domain=DOMAIN):
             }))
         try:
             await self._fetch(user_input[CONF_PLANT_ID])
+        except EliotSipAccountError as err:
+            _LOGGER.warning("Could not get the gateway credentials: %s", err)
+            return self.async_abort(reason="sip_account_too_long")
         except EliotError as err:
             _LOGGER.warning("Could not get the gateway credentials: %s", err)
             return self.async_abort(reason="cloud_error")
@@ -161,6 +164,9 @@ class DoorEntryConfigFlow(ConfigFlow, domain=DOMAIN):
             if not (error := await self._login({CONF_EMAIL: entry.data[CONF_EMAIL], **user_input})):
                 try:
                     await self._fetch(entry.data[CONF_PLANT_ID], entry.data[CONF_SIP_ACCOUNT])
+                except EliotSipAccountError as err:
+                    _LOGGER.warning("Could not get the gateway credentials: %s", err)
+                    return self.async_abort(reason="sip_account_too_long")
                 except EliotError as err:
                     _LOGGER.warning("Could not get the gateway credentials: %s", err)
                     return self.async_abort(reason="cloud_error")

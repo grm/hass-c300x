@@ -55,6 +55,7 @@
     "abort": {
       "already_configured": "This gateway is already configured.",
       "cloud_error": "The BTicino cloud did not return the gateway credentials.",
+      "sip_account_too_long": "The SIP account of this installation is longer than 64 characters, the limit of the X.509 certificate name (Common Name). Setup cannot continue with this account.",
       "reauth_successful": "Credentials updated.",
       "reconfigure_successful": "Address updated."
     }

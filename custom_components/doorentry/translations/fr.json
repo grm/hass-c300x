@@ -55,6 +55,7 @@
     "abort": {
       "already_configured": "Cette passerelle est déjà configurée.",
       "cloud_error": "Le cloud BTicino n'a pas renvoyé les identifiants de la passerelle.",
+      "sip_account_too_long": "Le compte SIP de cette installation dépasse 64 caractères, la limite du nom du certificat X.509 (Common Name). La configuration ne peut pas continuer avec ce compte.",
       "reauth_successful": "Identifiants mis à jour.",
       "reconfigure_successful": "Adresse mise à jour."
     }
