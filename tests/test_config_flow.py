@@ -19,7 +19,7 @@ from custom_components.doorentry.const import (
     CONF_TALK_GAIN,
     DOMAIN,
 )
-from custom_components.doorentry.eliot import EliotAuthError
+from custom_components.doorentry.eliot import EliotAuthError, EliotSipAccountError
 
 from .conftest import ACCOUNT, GATEWAY_ID
 
@@ -147,3 +147,22 @@ async def test_options(hass: HomeAssistant, config_entry) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options[CONF_LOCKS] == "20, 21"
     assert config_entry.options[CONF_TALK_GAIN] == 12
+
+
+async def test_sip_account_too_long(hass: HomeAssistant, eliot) -> None:
+    too_long = EliotSipAccountError("The SIP account is 76 characters long")
+    with patch("custom_components.doorentry.credentials.generate_key_and_csr", side_effect=too_long):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], LOGIN)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "sip_account_too_long"
+
+
+async def test_reauth_sip_account_too_long(hass: HomeAssistant, eliot, config_entry) -> None:
+    config_entry.add_to_hass(hass)
+    result = await config_entry.start_reauth_flow(hass)
+    too_long = EliotSipAccountError("The SIP account is 76 characters long")
+    with patch("custom_components.doorentry.credentials.generate_key_and_csr", side_effect=too_long):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PASSWORD: "new"})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "sip_account_too_long"

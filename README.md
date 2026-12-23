@@ -72,6 +72,7 @@ The SIP certificate signed by the cloud is valid for about 2 years.
 - **One-way** audio (Home Assistant → door station). There is no two-way intercom from Home Assistant, because the door station is half-duplex.
 - Calls are limited to 3 minutes.
 - Not field-tested: the stair light and SIP account creation (for installations that have none).
+- Setup stops with a clear message if the installation's SIP account is longer than 64 characters: the cloud certificate uses it as the X.509 Common Name, which is limited to 64 characters.
 
 ## Development
 

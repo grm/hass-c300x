@@ -28,8 +28,20 @@ class EliotAuthError(EliotError):
     """Wrong email or password."""
 
 
+MAX_COMMON_NAME_LENGTH = 64
+
+
+class EliotSipAccountError(EliotError):
+    """The SIP account is outside the 1 to 64 characters an X.509 Common Name allows."""
+
+
 def generate_key_and_csr(sip_account: str) -> tuple[str, str]:
     """RSA key + CSR with the subject the app uses. CPU bound: run it in an executor."""
+    if not 1 <= len(sip_account) <= MAX_COMMON_NAME_LENGTH:
+        raise EliotSipAccountError(
+            f"The SIP account is {len(sip_account)} characters long; "
+            f"an X.509 Common Name allows 1 to {MAX_COMMON_NAME_LENGTH} characters"
+        )
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
